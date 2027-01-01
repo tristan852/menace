@@ -152,6 +152,11 @@ pub struct PlayerState {
     /// Block being broken by another entity (not the bot), with stage 0-9.
     /// None when no entity is breaking a block.
     pub breaking_block: Option<(i32, i32, i32, u8)>,
+    // Weather state
+    pub raining: bool,
+    pub rain_level: f32,
+    pub thundering: bool,
+    pub thunder_level: f32,
     pub held_slot: i8,
     pub xp_level: i32,
     pub alive: bool,

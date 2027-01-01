@@ -570,19 +570,10 @@ fn repl(bot: Arc<Bot>) -> Result<(), String> {
                     state.position.z.floor() as i32
                 );
                 
-                let world = bot.world();
-                if let Some(biome_id) = world.get_biome(bx, by, bz) {
-                    println!("Current Biome ID: {}", biome_id);
-                    println!("Biome Type: {}", match biome_id % 4 {
-                        0 => "Overworld",
-                        1 => "Nether",
-                        2 => "End",
-                        3 => "Overworld (underground)",
-                        _ => "Unknown"
-                    });
-                } else {
-                    println!("Biome: Not loaded (chunk not in memory)");
-                }
+                // Note: Biome tracking not yet implemented
+                // This would require parsing biome data from chunks
+                println!("Biome: Not tracked yet (requires chunk biome data parsing)");
+                println!("Position: ({}, {}, {})", bx, by, bz);
             }
             "help" => {
                 println!("Available commands:");
@@ -662,22 +653,21 @@ fn repl(bot: Arc<Bot>) -> Result<(), String> {
                     state.position.z.floor() as i32
                 );
                 
-                if let Some(block_state) = world.get_block(bx, by, bz) {
+                let block_state = world.get_block(bx, by, bz);
+                if block_state == 0 {
+                    println!("Block at feet ({}, {}, {}): Air", bx, by, bz);
+                } else {
                     println!("Block at feet ({}, {}, {}):", bx, by, bz);
                     println!("  State ID: {}", block_state);
-                    
-                    // Calculate hardness (simplified - actual hardness depends on block type)
-                    let hardness = if block_state == 0 { 0.0 } else { 1.5 };
-                    println!("  Hardness: ~{:.1}s", hardness);
-                } else {
-                    println!("Block at feet: Air or not loaded");
                 }
                 
                 // Get block at head level
                 let head_y = by + 1;
-                if let Some(block_state) = world.get_block(bx, head_y, bz) {
-                    println!("Block at head ({}, {}, {}):", bx, head_y, bz);
-                    println!("  State ID: {}", block_state);
+                let head_block = world.get_block(bx, head_y, bz);
+                if head_block == 0 {
+                    println!("Block at head ({}, {}, {}): Air", bx, head_y, bz);
+                } else {
+                    println!("Block at head ({}, {}, {}): State {}", bx, head_y, bz, head_block);
                 }
             }
             "chunk" => {
@@ -714,7 +704,7 @@ fn repl(bot: Arc<Bot>) -> Result<(), String> {
             "spawn" => {
                 let state = bot.state();
                 if let Some(spawn) = state.spawn {
-                    let dist = state.position.distance_to(&spawn);
+                    let dist = state.position.distance_to(spawn);
                     println!("Spawn Point: ({:.1}, {:.1}, {:.1})", spawn.x, spawn.y, spawn.z);
                     println!("Distance: {:.1} blocks", dist);
                     let direction = match (spawn.x - state.position.x, spawn.z - state.position.z) {
@@ -1077,14 +1067,13 @@ fn repl(bot: Arc<Bot>) -> Result<(), String> {
                     let by = y.floor() as i32;
                     let bz = z.floor() as i32;
                     
-                    if let Some(state) = world.get_block(bx, by, bz) {
-                        if state != 0 {
-                            println!("Looking at block:");
-                            println!("  position: ({}, {}, {})", bx, by, bz);
-                            println!("  distance: {:.2} blocks", dist);
-                            println!("  state: {}", state);
-                            return;
-                        }
+                    let block_state = world.get_block(bx, by, bz);
+                    if block_state != 0 {
+                        println!("Looking at block:");
+                        println!("  position: ({}, {}, {})", bx, by, bz);
+                        println!("  distance: {:.2} blocks", dist);
+                        println!("  state: {}", block_state);
+                        return Ok(());
                     }
                 }
                 println!("Not looking at any block (air for 6+ blocks)");
@@ -1178,19 +1167,10 @@ fn repl(bot: Arc<Bot>) -> Result<(), String> {
                     state.position.z.floor() as i32
                 );
                 
-                let world = bot.world();
-                if let Some(biome_id) = world.get_biome(bx, by, bz) {
-                    println!("Current Biome ID: {}", biome_id);
-                    println!("Biome Type: {}", match biome_id % 4 {
-                        0 => "Overworld",
-                        1 => "Nether",
-                        2 => "End",
-                        3 => "Overworld (underground)",
-                        _ => "Unknown"
-                    });
-                } else {
-                    println!("Biome: Not loaded (chunk not in memory)");
-                }
+                // Note: Biome tracking not yet implemented
+                // This would require parsing biome data from chunks
+                println!("Biome: Not tracked yet (requires chunk biome data parsing)");
+                println!("Position: ({}, {}, {})", bx, by, bz);
             }
             "help" => {
                 println!("Available commands:");
@@ -1270,22 +1250,21 @@ fn repl(bot: Arc<Bot>) -> Result<(), String> {
                     state.position.z.floor() as i32
                 );
                 
-                if let Some(block_state) = world.get_block(bx, by, bz) {
+                let block_state = world.get_block(bx, by, bz);
+                if block_state == 0 {
+                    println!("Block at feet ({}, {}, {}): Air", bx, by, bz);
+                } else {
                     println!("Block at feet ({}, {}, {}):", bx, by, bz);
                     println!("  State ID: {}", block_state);
-                    
-                    // Calculate hardness (simplified - actual hardness depends on block type)
-                    let hardness = if block_state == 0 { 0.0 } else { 1.5 };
-                    println!("  Hardness: ~{:.1}s", hardness);
-                } else {
-                    println!("Block at feet: Air or not loaded");
                 }
                 
                 // Get block at head level
                 let head_y = by + 1;
-                if let Some(block_state) = world.get_block(bx, head_y, bz) {
-                    println!("Block at head ({}, {}, {}):", bx, head_y, bz);
-                    println!("  State ID: {}", block_state);
+                let head_block = world.get_block(bx, head_y, bz);
+                if head_block == 0 {
+                    println!("Block at head ({}, {}, {}): Air", bx, head_y, bz);
+                } else {
+                    println!("Block at head ({}, {}, {}): State {}", bx, head_y, bz, head_block);
                 }
             }
             "chunk" => {
@@ -1322,7 +1301,7 @@ fn repl(bot: Arc<Bot>) -> Result<(), String> {
             "spawn" => {
                 let state = bot.state();
                 if let Some(spawn) = state.spawn {
-                    let dist = state.position.distance_to(&spawn);
+                    let dist = state.position.distance_to(spawn);
                     println!("Spawn Point: ({:.1}, {:.1}, {:.1})", spawn.x, spawn.y, spawn.z);
                     println!("Distance: {:.1} blocks", dist);
                     let direction = match (spawn.x - state.position.x, spawn.z - state.position.z) {
